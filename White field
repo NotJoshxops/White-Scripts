@@ -1,0 +1,172 @@
+-- InfMoneyToggle.lua - Clean GUI + Credits
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "InfMoneyUI"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Name = "MainFrame"
+frame.Size = UDim2.new(0, 340, 0, 320)
+frame.Position = UDim2.new(0, 40, 0, 40)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 14)
+frame.Active = true
+frame.Draggable = true
+
+local title = Instance.new("TextLabel")
+title.Text = "🔧 Game Tools Panel"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 22
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BackgroundTransparency = 1
+title.Size = UDim2.new(1, -80, 0, 30)
+title.Position = UDim2.new(0, 12, 0, 6)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = frame
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 28, 0, 28)
+closeBtn.Position = UDim2.new(1, -32, 0, 6)
+closeBtn.Text = "X"
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextScaled = true
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(1, 0)
+closeBtn.ZIndex = 2
+closeBtn.Parent = frame
+
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0, 28, 0, 28)
+minimizeBtn.Position = UDim2.new(1, -64, 0, 6)
+minimizeBtn.Text = "-"
+minimizeBtn.Font = Enum.Font.GothamBold
+minimizeBtn.TextScaled = true
+minimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(90, 90, 90)
+Instance.new("UICorner", minimizeBtn).CornerRadius = UDim.new(1, 0)
+minimizeBtn.ZIndex = 2
+minimizeBtn.Parent = frame
+
+local miniBtn = Instance.new("TextButton")
+miniBtn.Name = "MinimizedButton"
+miniBtn.Visible = false
+miniBtn.Size = UDim2.new(0, 60, 0, 60)
+miniBtn.Position = UDim2.new(0, 20, 1, -70)
+miniBtn.AnchorPoint = Vector2.new(0, 0)
+miniBtn.Text = "S"
+miniBtn.Font = Enum.Font.GothamBlack
+miniBtn.TextScaled = true
+miniBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+miniBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+Instance.new("UICorner", miniBtn).CornerRadius = UDim.new(1, 0)
+miniBtn.Parent = screenGui
+miniBtn.Active = true
+miniBtn.Draggable = true
+
+closeBtn.MouseButton1Click:Connect(function()
+	screenGui.Enabled = false
+end)
+minimizeBtn.MouseButton1Click:Connect(function()
+	frame.Visible = false
+	miniBtn.Visible = true
+end)
+miniBtn.MouseButton1Click:Connect(function()
+	frame.Visible = true
+	miniBtn.Visible = false
+end)
+
+local infToggleLabel = Instance.new("TextLabel")
+infToggleLabel.Text = "🪙 Infinite Money"
+infToggleLabel.Font = Enum.Font.GothamBold
+infToggleLabel.TextSize = 20
+infToggleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+infToggleLabel.BackgroundTransparency = 1
+infToggleLabel.Size = UDim2.new(1, -100, 0, 30)
+infToggleLabel.Position = UDim2.new(0, 12, 0, 46)
+infToggleLabel.TextXAlignment = Enum.TextXAlignment.Left
+infToggleLabel.Parent = frame
+
+local toggle = Instance.new("Frame", frame)
+toggle.Size = UDim2.new(0, 64, 0, 30)
+toggle.Position = UDim2.new(1, -76, 0, 46)
+toggle.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+toggle.BorderSizePixel = 0
+Instance.new("UICorner", toggle).CornerRadius = UDim.new(1, 0)
+
+local knob = Instance.new("Frame", toggle)
+knob.Size = UDim2.new(0, 26, 0, 26)
+knob.Position = UDim2.new(0, 2, 0.5, -13)
+knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+local toggleBtn = Instance.new("TextButton", toggle)
+toggleBtn.Size = UDim2.new(1, 0, 1, 0)
+toggleBtn.BackgroundTransparency = 1
+toggleBtn.Text = ""
+
+local moneyBtn = Instance.new("TextButton", frame)
+moneyBtn.Size = UDim2.new(1, -24, 0, 40)
+moneyBtn.Position = UDim2.new(0, 12, 0, 90)
+moneyBtn.Text = "💰 Get 1 Billion Money"
+moneyBtn.Font = Enum.Font.GothamBold
+moneyBtn.TextScaled = true
+moneyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+moneyBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 90)
+Instance.new("UICorner", moneyBtn).CornerRadius = UDim.new(0, 10)
+
+-- Logic
+local enabled = true
+
+local function setToggleState(state)
+	enabled = state
+	local goalPos = state and UDim2.new(0, 34, 0.5, -13) or UDim2.new(0, 2, 0.5, -13)
+	local goalColor = state and Color3.fromRGB(0, 200, 90) or Color3.fromRGB(60, 60, 60)
+	TweenService:Create(knob, TweenInfo.new(0.2), { Position = goalPos }):Play()
+	TweenService:Create(toggle, TweenInfo.new(0.2), { BackgroundColor3 = goalColor }):Play()
+end
+
+toggleBtn.MouseButton1Click:Connect(function()
+	setToggleState(not enabled)
+end)
+
+local function getMoney()
+	local stats = player:FindFirstChild("leaderstats")
+	return stats and stats:FindFirstChild("Money")
+end
+
+local money = getMoney()
+if money then
+	money:GetPropertyChangedSignal("Value"):Connect(function()
+		if enabled and money.Value <= 0 then
+			money.Value = 10000
+		end
+	end)
+end
+
+moneyBtn.MouseButton1Click:Connect(function()
+	local m = getMoney()
+	if m then m.Value = 1000000000 end
+end)
+
+-- Credits Label
+local credits = Instance.new("TextLabel")
+credits.Size = UDim2.new(1, -24, 0, 40)
+credits.Position = UDim2.new(0, 12, 1, -50)
+credits.Text = "@Not_joshhere on YT  |  @not_seekhere on Discord\nWhite scripts…"
+credits.Font = Enum.Font.GothamSemibold
+credits.TextScaled = true
+credits.TextColor3 = Color3.fromRGB(200, 200, 200)
+credits.BackgroundTransparency = 1
+credits.TextWrapped = true
+credits.Parent = screenGui
